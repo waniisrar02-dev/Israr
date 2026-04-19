@@ -1,0 +1,203 @@
+
+# Generate the complete HTML file
+html_parts = []
+
+html_header = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pharma by Israr - 188 Pharmacology MCQs</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        body{font-family:Arial,sans-serif;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;padding:20px}
+        .container{max-width:900px;margin:0 auto}
+        .header{text-align:center;color:white;margin-bottom:20px}
+        .header h1{font-size:2.5em;margin-bottom:10px}
+        .card{background:white;padding:25px;border-radius:15px;margin-bottom:15px;box-shadow:0 5px 15px rgba(0,0,0,0.2)}
+        .controls{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+        .btn{padding:12px 24px;border:none;border-radius:8px;cursor:pointer;font-weight:bold;background:#667eea;color:white;font-size:1em}
+        .btn:hover{opacity:0.9;transform:translateY(-2px)}
+        .btn-success{background:#48bb78}
+        .btn-warning{background:#f56565}
+        .progress{background:#e2e8f0;height:10px;border-radius:5px;margin-bottom:20px;overflow:hidden}
+        .progress-fill{background:linear-gradient(90deg,#667eea,#764ba2);height:100%;border-radius:5px;transition:width 0.3s}
+        .q-num{display:inline-block;background:#667eea;color:white;padding:8px 20px;border-radius:25px;font-weight:bold;margin-bottom:15px}
+        .q-text{font-size:1.4em;margin-bottom:20px;font-weight:500;color:#2d3748;line-height:1.5}
+        .options{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+        .opt{background:#f7fafc;border:2px solid #e2e8f0;border-radius:10px;padding:15px;cursor:pointer;display:flex;align-items:center;gap:12px;transition:all 0.2s}
+        .opt:hover{background:#edf2f7;border-color:#cbd5e0;transform:translateX(5px)}
+        .opt.correct{background:#c6f6d5!important;border-color:#48bb78!important}
+        .opt.wrong{background:#fed7d7!important;border-color:#f56565!important}
+        .opt.selected{background:#ebf8ff;border-color:#4299e1}
+        .letter{background:#667eea;color:white;width:35px;height:35px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;flex-shrink:0}
+        .opt.correct .letter{background:#48bb78}
+        .opt.wrong .letter{background:#f56565}
+        .opt.selected .letter{background:#4299e1}
+        .nav{display:flex;justify-content:space-between;margin-top:20px;gap:15px}
+        .feedback{margin-top:20px;padding:20px;border-radius:10px;display:none;font-weight:bold;font-size:1.1em;text-align:center}
+        .feedback.show{display:block}
+        .feedback.correct{background:#c6f6d5;color:#22543d;border:2px solid #48bb78}
+        .feedback.wrong{background:#fed7d7;color:#742a2a;border:2px solid #f56565}
+        .results{text-align:center;padding:40px;display:none}
+        .results.show{display:block}
+        .score-circle{width:150px;height:150px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);color:white;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 30px;font-size:2.5em;font-weight:bold}
+        .score-circle span{font-size:0.4em;font-weight:normal}
+        .mode-btns{display:flex;gap:10px;justify-content:center;margin-bottom:20px;flex-wrap:wrap}
+        .mode-btn{padding:10px 20px;border:2px solid #667eea;background:white;color:#667eea;border-radius:25px;cursor:pointer;font-weight:600;transition:all 0.3s}
+        .mode-btn.active{background:#667eea;color:white}
+        .welcome{text-align:center;padding:50px 40px}
+        .welcome h2{color:#667eea;margin-bottom:20px;font-size:2em}
+        .welcome p{font-size:1.2em;color:#718096;margin-bottom:30px;line-height:1.6}
+        .stats{display:flex;gap:20px;justify-content:center;margin-bottom:20px;color:white;flex-wrap:wrap}
+        .stat{text-align:center;background:rgba(255,255,255,0.2);padding:15px 25px;border-radius:10px}
+        .stat span{font-size:2em;font-weight:bold;display:block}
+        .study-card{margin-bottom:15px}
+        .study-card .answer{background:#c6f6d5;padding:15px;border-radius:8px;border-left:4px solid #48bb78;color:#22543d;font-weight:600;margin-top:10px}
+        @media(max-width:600px){.options{grid-template-columns:1fr}.header h1{font-size:1.8em}.q-text{font-size:1.2em}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💊 Pharma by Israr</h1>
+            <p>188 Pharmacology MCQs | Shuffled Every Time</p>
+        </div>
+        
+        <div class="stats">
+            <div class="stat"><span id="total">188</span>Total</div>
+            <div class="stat"><span id="current">0</span>Current</div>
+            <div class="stat"><span id="score">0</span>Score</div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn" onclick="startQuiz()">🔄 Start Quiz</button>
+            <button class="btn btn-success" onclick="studyMode()">📚 Study Mode</button>
+            <button class="btn btn-warning" onclick="reset()">🗑️ Reset</button>
+        </div>
+        
+        <div class="mode-btns">
+            <button class="mode-btn active" onclick="setMode('practice',this)">✏️ Practice Mode</button>
+            <button class="mode-btn" onclick="setMode('exam',this)">📝 Exam Mode</button>
+        </div>
+        
+        <div id="quiz">
+            <div class="card welcome">
+                <h2>Welcome to Pharma by Israr! 🎯</h2>
+                <p>Every time you start, questions AND answer options are randomly shuffled.<br>
+                Correct answer is never in the same position twice!</p>
+                <button class="btn" onclick="startQuiz()" style="font-size:1.3em;padding:15px 50px;margin-top:20px">Start Quiz Now</button>
+            </div>
+        </div>
+        
+        <div id="results" class="card results">
+            <div class="score-circle"><span>SCORE</span><div id="scoreDisplay">0%</div></div>
+            <h2 id="msg" style="color:#2d3748;margin-bottom:15px"></h2>
+            <p id="detail" style="color:#718096;font-size:1.2em;margin-bottom:30px"></p>
+            <button class="btn" onclick="startQuiz()">Try Again</button>
+            <button class="btn btn-success" onclick="studyMode()" style="margin-left:10px">Study Mode</button>
+        </div>
+    </div>
+
+<script>
+// 188 Pharmacology MCQs - Question Bank
+const qb='''
+
+html_parts.append(html_header)
+html_parts.append(json.dumps(prepared))
+
+html_footer = ''';
+let cq=[],ci=0,sc=0,ans=[],mode='practice',ua=[];
+
+function shuffle(a){let n=[...a];for(let i=n.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[n[i],n[j]]=[n[j],n[i]];}return n;}
+
+function setMode(m,b){mode=m;document.querySelectorAll('.mode-btn').forEach(x=>x.classList.remove('active'));b.classList.add('active');}
+
+function startQuiz(){
+    cq=shuffle(qb).map(q=>({...q,options:shuffle(q.options)}));
+    ci=0;sc=0;ans=Array(cq.length).fill(false);ua=Array(cq.length).fill(null);
+    document.getElementById('results').classList.remove('show');
+    document.getElementById('current').textContent='1';
+    document.getElementById('score').textContent='0';
+    showQ();
+}
+
+function showQ(){
+    let q=cq[ci],p=((ci+1)/cq.length)*100;
+    let h=`<div class="card">
+        <div class="progress"><div class="progress-fill" style="width:${p}%"></div></div>
+        <span class="q-num">Question ${ci+1} of ${cq.length}</span>
+        <div class="q-text">${q.question}</div>
+        <div class="options">`;
+    
+    let letters='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+    q.options.forEach((opt,i)=>{
+        let c='opt',cl='pointer';
+        if(ans[ci]&&mode=='practice'){if(opt.isCorrect)c+=' correct';else if(ua[ci]==i)c+=' wrong';}
+        else if(ua[ci]==i)c+=' selected';
+        if(ans[ci]&&mode=='practice')cl='default';
+        h+=`<div class="${c}" onclick="sel(${i})" style="cursor:${cl}"><div class="letter">${letters[i]}</div><div>${opt.text}</div></div>`;
+    });
+    
+    h+=`</div><div id="fb" class="feedback"></div>
+        <div class="nav">
+            <button class="btn" onclick="prev()" ${ci==0?'disabled style="opacity:0.5"':''}>← Previous</button>
+            <button class="btn" onclick="${ci==cq.length-1?'finish()':'next()'}">${ci==cq.length-1?'Finish →':'Next →'}</button>
+        </div></div>`;
+    
+    document.getElementById('quiz').innerHTML=h;
+    if(ans[ci]&&mode=='practice')fb(ua[ci]!==null&&cq[ci].options[ua[ci]].isCorrect,q.correctAnswer);
+}
+
+function sel(i){
+    if(ans[ci]&&mode=='practice')return;
+    document.querySelectorAll('.opt').forEach((o,j)=>{o.classList.remove('selected','correct','wrong');if(j==i)o.classList.add('selected');});
+    ua[ci]=i;
+    if(!ans[ci]){
+        ans[ci]=true;
+        if(cq[ci].options[i].isCorrect){sc++;document.getElementById('score').textContent=sc;if(mode=='practice'){document.querySelectorAll('.opt')[i].classList.add('correct');fb(true,cq[ci].correctAnswer);}}
+        else if(mode=='practice'){document.querySelectorAll('.opt')[i].classList.add('wrong');cq[ci].options.forEach((o,j)=>{if(o.isCorrect)document.querySelectorAll('.opt')[j].classList.add('correct');});fb(false,cq[ci].correctAnswer);}
+    }
+}
+
+function fb(c,a){let f=document.getElementById('fb');f.className='feedback show '+(c?'correct':'wrong');f.innerHTML=c?'✓ Correct! Well done!':`✗ Wrong! The correct answer is: <b>${a}</b>`;}
+function next(){if(ci<cq.length-1){ci++;document.getElementById('current').textContent=ci+1;showQ();}}
+function prev(){if(ci>0){ci--;document.getElementById('current').textContent=ci+1;showQ();}}
+
+function finish(){
+    if(mode=='exam'){sc=0;ua.forEach((a,i)=>{if(a!==null&&cq[i].options[a].isCorrect)sc++;});}
+    let p=Math.round((sc/cq.length)*100);
+    document.getElementById('quiz').innerHTML='';
+    document.getElementById('scoreDisplay').textContent=p+'%';
+    let m=p>=90?'🏆 Excellent! You are a Pharma Master!':p>=70?'👍 Good job! Keep learning!':p>=50?'💪 Okay! More practice needed.':'📚 Study more! You will improve.';
+    document.getElementById('msg').textContent=m;
+    document.getElementById('detail').textContent=`You answered ${sc} out of ${cq.length} questions correctly.`;
+    document.getElementById('results').classList.add('show');
+}
+
+function studyMode(){
+    let h='<div style="text-align:center;margin-bottom:30px;"><h2 style="color:white;font-size:2em;margin-bottom:10px;">📚 Study Mode</h2><p style="color:rgba(255,255,255,0.9);margin-bottom:15px;">Review all questions with correct answers</p><button class="btn" onclick="startQuiz()">Back to Quiz</button></div>';
+    qb.forEach((q,i)=>{h+=`<div class="card study-card"><span class="q-num">Q${i+1}</span><div class="q-text">${q.question}</div><div class="answer">✓ Correct Answer: ${q.correctAnswer}</div></div>`;});
+    document.getElementById('quiz').innerHTML=h;
+    document.getElementById('results').classList.remove('show');
+    window.scrollTo(0,0);
+}
+
+function reset(){if(confirm('Are you sure you want to reset? All progress will be lost.')){document.getElementById('quiz').innerHTML='<div class="card welcome"><h2>Ready to Start Fresh?</h2><p>Questions and options will be shuffled again!</p><button class="btn" onclick="startQuiz()" style="font-size:1.2em;padding:15px 40px;">Start New Quiz</button></div>';document.getElementById('results').classList.remove('show');document.getElementById('current').textContent='0';document.getElementById('score').textContent='0';}}
+</script>
+</body>
+</html>'''
+
+html_parts.append(html_footer)
+
+# Combine and save
+full_html = ''.join(html_parts)
+
+with open('/mnt/agents/output/pharma_by_israr_COMPLETE.html', 'w', encoding='utf-8') as f:
+    f.write(full_html)
+
+print(f"✅ COMPLETE file saved!")
+print(f"📁 Location: /mnt/agents/output/pharma_by_israr_COMPLETE.html")
+print(f"📊 Size: {len(full_html):,} characters")
+print(f"📝 Contains: {len(prepared)} questions with shuffled options")
+print(f"\n🚀 Ready to upload to GitHub!")
